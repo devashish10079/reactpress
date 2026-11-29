@@ -117,6 +117,7 @@ const config: Config = {
             require.resolve('./src/css/customTheme.scss'),
             require.resolve('./src/css/index.scss'),
             require.resolve('./src/css/homepage.scss'),
+            require.resolve('./src/css/theme-landing.scss'),
             require.resolve('./src/css/showcase.scss'),
             require.resolve('./src/css/versions.scss'),
           ],
@@ -129,9 +130,9 @@ const config: Config = {
     // Replace with your project's social card
     image: 'img/reactpress-social-card.png',
     colorMode: {
-      defaultMode: 'dark',
+      defaultMode: 'light',
       disableSwitch: false,
-      respectPrefersColorScheme: false,
+      respectPrefersColorScheme: true,
     },
     navbar: {
       title: 'ReactPress',
@@ -152,6 +153,7 @@ const config: Config = {
           position: 'left',
           items: [
             { to: '/themes', label: 'Themes' },
+            { to: '/themes/reactpress-blog', label: 'ReactPress Blog' },
             { to: '/plugins', label: 'Plugins' },
             { to: '/best-practices', label: 'Guides' },
           ],
@@ -181,7 +183,14 @@ const config: Config = {
           items: [
             { to: '/docs/tutorial-extras/desktop-client', label: 'Download' },
             { href: 'https://demo.reactpress.cc/', label: 'Demo' },
+            { to: '/contact', label: 'Support' },
           ],
+        },
+        {
+          href: 'https://wordpress.org/themes/reactpress-blog/',
+          label: 'Get Started',
+          className: 'rpbl-nav-cta',
+          position: 'right',
         },
         {
           type: 'localeDropdown',
@@ -224,6 +233,10 @@ const config: Config = {
             {
               label: 'Themes',
               to: '/themes',
+            },
+            {
+              label: 'ReactPress Blog',
+              to: '/themes/reactpress-blog',
             },
             {
               label: 'Plugins',

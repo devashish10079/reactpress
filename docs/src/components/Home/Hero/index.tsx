@@ -1,5 +1,6 @@
 import Link from '@docusaurus/Link';
 import Translate from '@docusaurus/Translate';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import Logo from '@site/src/components/Home/Logo';
 import Magnetic from '@site/src/components/Home/Magnetic';
 import { buildGitHubReleaseTagUrl } from '@site/src/npm/packageVersions';
@@ -17,6 +18,7 @@ function prefersReducedMotion() {
 
 function Hero() {
   const { latest } = useReactPressVersions();
+  const blogThemeImage = useBaseUrl('/img/reactpress-blog/showcase-home.webp');
   const rootRef = useRef<HTMLElement>(null);
   const target = useRef({ x: 0, y: 0, sx: 50, sy: 30 });
   const current = useRef({ x: 0, y: 0, sx: 50, sy: 30 });
@@ -198,6 +200,31 @@ function Hero() {
                 </a>
               </Magnetic>
             </div>
+
+            <Link to="/themes/reactpress-blog/" className={styles.blogThemeCard}>
+              <img
+                className={styles.blogThemeThumb}
+                src={blogThemeImage}
+                alt="ReactPress Blog homepage preview"
+                width={1200}
+                height={900}
+                loading="lazy"
+              />
+              <span className={styles.blogThemeCardBody}>
+                <span className={styles.blogThemeBadge}>
+                  <Translate id="home.hero.blogThemeBadge">WordPress theme</Translate>
+                </span>
+                <strong className={styles.blogThemeTitle}>ReactPress Blog</strong>
+                <span className={styles.blogThemeDesc}>
+                  <Translate id="home.hero.blogThemeDesc">
+                    A modern, free blog theme for creators and writers.
+                  </Translate>
+                </span>
+              </span>
+              <span className={styles.blogThemeArrow} aria-hidden>
+                →
+              </span>
+            </Link>
 
             <p className={styles.localHint}>
               <Translate id="home.hero.localHint">Prefer the terminal?</Translate>{' '}
