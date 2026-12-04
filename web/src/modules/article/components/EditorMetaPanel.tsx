@@ -14,12 +14,17 @@ export function EditorMetaPanel({ title, defaultOpen = true, children }: EditorM
 
   return (
     <section className={styles.panel}>
-      <header className={styles.header} onClick={() => setOpen((v) => !v)}>
+      <button
+        type="button"
+        className={styles.header}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
         <span className={styles.title}>{title}</span>
         <span className={styles.toggle} aria-hidden>
           {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </span>
-      </header>
+      </button>
       {open ? <div className={styles.body}>{children}</div> : null}
     </section>
   );
