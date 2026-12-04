@@ -223,7 +223,9 @@ export function MarkdownEditor({
           </span>
         </div>
         <div className={styles.toolbarRight}>
-          <span
+          <button
+            type="button"
+            aria-pressed={mode === "edit" && !split}
             className={cls(
               styles.toolbarAction,
               mode === "edit" && !split && styles.toolbarActionActive,
@@ -235,8 +237,10 @@ export function MarkdownEditor({
           >
             <PanelLeft size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
             {t("editor.modeEdit")}
-          </span>
-          <span
+          </button>
+          <button
+            type="button"
+            aria-pressed={split}
             className={cls(styles.toolbarAction, split && styles.toolbarActionActive)}
             onClick={() => {
               setSplit(true);
@@ -245,8 +249,10 @@ export function MarkdownEditor({
           >
             <Columns2 size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
             {t("editor.modeSplit")}
-          </span>
-          <span
+          </button>
+          <button
+            type="button"
+            aria-pressed={mode === "preview" && !split}
             className={cls(
               styles.toolbarAction,
               mode === "preview" && !split && styles.toolbarActionActive,
@@ -258,15 +264,22 @@ export function MarkdownEditor({
           >
             <Eye size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
             {t("editor.modePreview")}
-          </span>
+          </button>
           <Divider type="vertical" />
-          <span className={styles.toolbarAction} onClick={() => toggleTocVisible()}>
+          <button
+            type="button"
+            className={styles.toolbarAction}
+            aria-pressed={tocVisible}
+            onClick={() => toggleTocVisible()}
+          >
             <ListTree size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
             {t("editor.toc")}
-          </span>
+          </button>
           <Divider type="vertical" />
           <Tooltip title={fullscreen ? t("editor.exitFullscreen") : t("editor.fullscreen")}>
-            <span
+            <button
+              type="button"
+              aria-label={fullscreen ? t("editor.exitFullscreen") : t("editor.fullscreen")}
               className={cls(styles.toolbarAction, fullscreen && styles.toolbarActionActive)}
               onClick={() => void toggleFullscreen()}
             >
@@ -275,7 +288,7 @@ export function MarkdownEditor({
               ) : (
                 <Maximize2 size={14} style={{ verticalAlign: -2 }} />
               )}
-            </span>
+            </button>
           </Tooltip>
         </div>
       </header>
