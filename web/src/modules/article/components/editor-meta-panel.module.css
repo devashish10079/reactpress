@@ -12,11 +12,20 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   padding: 10px 12px;
   background: var(--editor-surface-muted);
+  border: 0;
   border-bottom: 1px solid var(--editor-border-secondary);
+  font: inherit;
+  text-align: start;
   cursor: pointer;
   user-select: none;
+}
+
+.header:focus-visible {
+  outline: 2px solid var(--editor-accent);
+  outline-offset: -2px;
 }
 
 .title {
