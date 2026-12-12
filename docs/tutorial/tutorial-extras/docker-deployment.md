@@ -12,7 +12,7 @@ ReactPress 支持通过 Docker 进行容器化部署，这使得在不同环境�
 
 ## 🐳 Docker 架构
 
-ReactPress 的 Docker 部署采用多容器架构，包含以下服务：
+生产环境的 Compose 文件仅启动 MySQL 和 nginx。API 和访客站需要在宿主机上单独运行。
 
 - **db**: MySQL 5.7 数据库服务
 - **server**: 基于 NestJS 的后端 API 服务（生产 compose 中默认运行在宿主机）
@@ -42,7 +42,7 @@ reactpress/
 docker --version
 
 # 检查 Docker Compose 版本
-docker-compose --version
+docker compose version
 ```
 
 ### 2. 克隆项目
@@ -54,38 +54,40 @@ cd reactpress
 
 ### 3. 配置环境变量
 
-在项目根目录创建 `.env` 文件：
+在项目根目录创建 `.env` 文件，启动前请替换两个示例密码：
 
 ```env
 # 数据库配置
-DB_HOST=db
-DB_PORT=3306
+MYSQL_ROOT_PASSWORD=replace-with-a-root-password
 DB_USER=reactpress
-DB_PASSWD=reactpress
+DB_PASSWD=replace-with-a-different-password
 DB_DATABASE=reactpress
 
+NGINX_PORT=80
+
 # 客户端配置
-CLIENT_SITE_URL=http://localhost:8080
+CLIENT_SITE_URL=http://localhost
 
 # 服务端配置
-SERVER_SITE_URL=http://localhost:8080
-SERVER_API_URL=http://nginx/api
+SERVER_SITE_URL=http://localhost
 ```
+
+`db` 是 Compose 网络内的主机名。生产配置没有将 MySQL 端口映射到宿主机，请为宿主机上的 API 配置可访问的数据库。
 
 ### 4. 启动服务
 
 ```bash
-# 使用 Docker Compose 启动所有服务
-docker-compose -f docker-compose.prod.yml up -d
+# 使用 Docker Compose 启动 MySQL 和 nginx
+docker compose -f docker-compose.prod.yml up -d
 
 # 查看服务状态
-docker-compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml ps
 
 # 查看日志
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose -f docker-compose.prod.yml logs -f
 ```
 
-访问 `http://localhost:8080` 查看应用。
+启动宿主机上的 API 和访客站后，访问 `http://localhost`。如果端口 80 已被占用，在 `.env` 中设置 `NGINX_PORT=8080`，将 `CLIENT_SITE_URL` 和 `SERVER_SITE_URL` 改为 `http://localhost:8080`，然后重新执行启动命令。
 
 ## ⚙️ 配置说明
 
@@ -98,15 +100,15 @@ docker-compose -f docker-compose.prod.yml logs -f
 | DB_USER         | reactpress            | 数据库用户名   |
 | DB_PASSWD       | reactpress            | 数据库密码     |
 | DB_DATABASE     | reactpress            | 数据库名称     |
-| CLIENT_SITE_URL | http://localhost:8080 | 客户端站点URL  |
-| SERVER_SITE_URL | http://localhost:8080 | 服务端站点URL  |
-| SERVER_API_URL  | http://nginx/api      | API服务URL     |
+| CLIENT_SITE_URL | http://localhost | 客户端站点URL  |
+| SERVER_SITE_URL | http://localhost | 服务端站点URL  |
+| NGINX_PORT      | 80                    | nginx 入口端口 |
 
 ### 端口映射
 
 | 服务   | 容器端口 | 主机端口 | 说明                              |
 | ------ | -------- | -------- | --------------------------------- |
-| nginx  | 80       | 8080     | 反向代理入口                      |
+| nginx  | 80       | 80       | 反向代理入口                      |
 | server | 3002     | 3002     | 后端 API（宿主机，经 nginx 转发） |
 | theme  | 3001     | 3001     | 访客主题服务                      |
 

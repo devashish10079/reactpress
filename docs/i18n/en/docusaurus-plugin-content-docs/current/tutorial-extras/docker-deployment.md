@@ -12,12 +12,7 @@ ReactPress supports containerized deployment with Docker so you can run the same
 
 ## Docker architecture
 
-Production Docker setup uses multiple services:
-
-- **db**: MySQL 5.7
-- **server**: NestJS API
-- **client**: Next.js frontend
-- **nginx**: reverse proxy
+The production Compose file starts MySQL 5.7 (`db`) and the reverse proxy (`nginx`). The API and visitor site run separately on the host. Compose mounts the built admin site from `web/dist` and reads the proxy configuration from `nginx.conf`. Prepare both before starting nginx.
 
 ## Directory layout
 
@@ -25,7 +20,7 @@ Production Docker setup uses multiple services:
 reactpress/
 ├── docker-compose.prod.yml
 ├── themes/hello-world/
-├── server/Dockerfile
+├── web/dist/
 └── nginx.conf
 ```
 
@@ -35,7 +30,7 @@ reactpress/
 
 ```bash
 docker --version
-docker-compose --version
+docker compose version
 ```
 
 ### 2. Clone the project
@@ -47,71 +42,65 @@ cd reactpress
 
 ### 3. Environment variables
 
-Create `.env` in the project root:
+For a local example, create `.env` in the project root. Replace both password placeholders before starting MySQL.
 
 ```env
-DB_HOST=db
-DB_PORT=3306
+MYSQL_ROOT_PASSWORD=replace-with-a-root-password
 DB_USER=reactpress
-DB_PASSWD=reactpress
+DB_PASSWD=replace-with-a-different-password
 DB_DATABASE=reactpress
-
-CLIENT_SITE_URL=http://localhost:8080
-SERVER_SITE_URL=http://localhost:8080
-SERVER_API_URL=http://nginx/api
+NGINX_PORT=80
+CLIENT_SITE_URL=http://localhost
+SERVER_SITE_URL=http://localhost
 ```
+
+The hostname `db` works inside the Compose network. The production file does not publish MySQL to the host. Configure the host API to use a reachable database.
 
 ### 4. Start services
 
 ```bash
-docker-compose -f docker-compose.prod.yml up -d
-docker-compose -f docker-compose.prod.yml ps
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml logs -f
 ```
 
-Open `http://localhost:8080`.
+Open `http://localhost` once the host applications are running. If port 80 is busy, set `NGINX_PORT=8080`, change both site URLs to `http://localhost:8080` and rerun the `up -d` command.
 
 ## Configuration
 
-| Variable        | Default               | Description       |
-| --------------- | --------------------- | ----------------- |
-| DB_HOST         | db                    | Database host     |
-| DB_PORT         | 3306                  | Database port     |
-| DB_USER         | reactpress            | Database user     |
-| DB_PASSWD       | reactpress            | Database password |
-| DB_DATABASE     | reactpress            | Database name     |
-| CLIENT_SITE_URL | http://localhost:8080 | Public site URL   |
-| SERVER_SITE_URL | http://localhost:8080 | Server URL        |
-| SERVER_API_URL  | http://nginx/api      | API base URL      |
+| Service | Host port | Container port |
+| ------- | --------- | -------------- |
+| nginx entry point | `NGINX_PORT` (default 80) | 80 |
+| nginx admin | `WEB_ADMIN_PORT` (default 3000) | 3000 |
+| nginx redirects | 3001 and 3002 | 3001 and 3002 |
+| MySQL | Unpublished | 3306 |
 
-### Port mapping
-
-| Service | Container | Host | Notes       |
-| ------- | --------- | ---- | ----------- |
-| nginx   | 80        | 8080 | Entry point |
-| server  | 3002      | 3002 | API         |
-| client  | 3001      | 3001 | Frontend    |
+Check for conflicts on all published ports. If the host applications already bind 3001 and 3002, remove the corresponding redirect mappings from your local Compose configuration before starting nginx.
 
 ## Development with Docker
 
-Use `docker-compose.dev.yml` for hot reload and file sync. See the Chinese tutorial in the repo for a full dev compose example, or run:
+Stop the production stack first. The development file reuses the container names and publishes MySQL on `DB_PORT` (default 3306). Start the application processes separately on the host.
 
 ```bash
-reactpress docker start
+docker compose -f docker-compose.prod.yml down
+docker compose -f docker-compose.dev.yml up -d
+docker compose -f docker-compose.dev.yml ps
+docker compose -f docker-compose.dev.yml logs -f
+docker compose -f docker-compose.dev.yml down
 ```
 
 ## Common operations
 
 ```bash
 # Production lifecycle
-docker-compose -f docker-compose.prod.yml up -d
-docker-compose -f docker-compose.prod.yml down
-docker-compose -f docker-compose.prod.yml restart
-docker-compose -f docker-compose.prod.yml ps
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml down
+docker compose -f docker-compose.prod.yml restart
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml logs -f
 
 # Database shell
-docker exec -it reactpress_db mysql -u reactpress -p reactpress
+docker compose -f docker-compose.prod.yml exec db mysql -u reactpress -p reactpress
 ```
 
 ## Troubleshooting
@@ -125,5 +114,3 @@ docker exec -it reactpress_db mysql -u reactpress -p reactpress
 - Change default database passwords in production.
 - Avoid exposing unnecessary ports.
 - Keep base images and dependencies updated.
-
-For advanced tuning (resource limits, CI/CD), see the full Chinese guide in `docs/tutorial/tutorial-extras/docker-deployment.md` or open a discussion on GitHub.
